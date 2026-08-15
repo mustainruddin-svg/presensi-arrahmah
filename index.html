@@ -23,6 +23,8 @@
             --accent: #10b981;
             --amber: #f59e0b;
             --blue: #2563eb;
+            --blue-light: #dbeafe;
+            --blue-dark: #1d4ed8;
             --red: #ef4444;
             --bg: #f0fdf4;
             --surface: #ffffff;
@@ -240,7 +242,7 @@
             border-radius: 20px;
             padding: 18px;
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .loc-status-pill {
@@ -304,6 +306,61 @@
             line-height: 1.4;
         }
 
+        /* Tugas Luar Prompt Card */
+        .tugas-luar-card {
+            display: none;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1.5px solid #93c5fd;
+            border-radius: 18px;
+            padding: 16px;
+            text-align: left;
+            margin-bottom: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tugas-luar-card.show {
+            display: block;
+        }
+
+        .tugas-luar-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--blue-dark);
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .tugas-luar-desc {
+            font-size: 12.5px;
+            color: #334155;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .btn-tugas-luar {
+            background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-tugas-luar:active {
+            transform: scale(0.98);
+        }
+
         .primary-btn {
             background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: white;
@@ -332,10 +389,11 @@
         }
 
         .primary-btn:disabled {
-            background: #94a3b8;
+            background: #cbd5e1;
             box-shadow: none;
             cursor: not-allowed;
-            opacity: 0.7;
+            color: #94a3b8;
+            opacity: 0.8;
         }
 
         .secondary-btn {
@@ -387,6 +445,18 @@
             background: #10b981;
             border-radius: 50%;
             animation: pulseDot 1.5s infinite;
+        }
+
+        .badge-tugas-luar-active {
+            background: var(--blue-light);
+            color: var(--blue-dark);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         @keyframes pulseDot {
@@ -679,14 +749,14 @@
             </div>
         </div>
 
-        <!-- ================= 2. SCREEN LOKASI (GEOFENCING) ================= -->
+        <!-- ================= 2. SCREEN LOKASI (GEOFENCING & TUGAS LUAR) ================= -->
         <div id="screenLokasi" class="screen">
             <div style="text-align: center;">
                 <div class="icon-circle" style="background: #e0f2fe; color: #0284c7; border-color: #bae6fd;">
                     <i data-lucide="map-pin" style="width: 28px; height: 28px;"></i>
                 </div>
                 <h2 class="pin-title">Verifikasi Radius Sekolah</h2>
-                <p class="pin-desc">Pastikan perangkat Anda berada di lingkungan sekolah SDIT Ar-Rahmah (Maks 500 Meter).</p>
+                <p class="pin-desc">Deteksi lokasi untuk memastikan presensi berada di lingkungan sekolah SDIT Ar-Rahmah.</p>
             </div>
 
             <div class="loc-card">
@@ -712,6 +782,21 @@
                 </p>
             </div>
 
+            <!-- CARD OPSI TUGAS LUAR (MUNCUL BILA DILUAR RADIUS) -->
+            <div class="tugas-luar-card" id="tugasLuarCard">
+                <div class="tugas-luar-header">
+                    <i data-lucide="briefcase" style="width: 18px; height: 18px;"></i>
+                    Konfirmasi Tugas Luar
+                </div>
+                <p class="tugas-luar-desc">
+                    Anda terdeteksi di luar radius sekolah. Apakah Anda sedang menjalankan <b>Tugas Luar / Dinas</b>?
+                </p>
+                <button class="btn-tugas-luar" onclick="aktifkanModeTugasLuar()">
+                    <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+                    Ya, Saya Sedang Tugas Luar
+                </button>
+            </div>
+
             <button id="btnBukaScanner" class="primary-btn" onclick="keScreenScanner()" disabled>
                 <i data-lucide="scan" style="width: 18px; height: 18px;"></i>
                 Buka Pemindai Kamera
@@ -719,7 +804,7 @@
 
             <button class="secondary-btn" onclick="periksaLokasiGPS()">
                 <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i>
-                Refresh / Cek Ulang Lokasi
+                Cek Ulang Lokasi GPS
             </button>
         </div>
 
@@ -728,7 +813,10 @@
             <div class="scanner-top-bar">
                 <div class="scanner-pill">
                     <div class="scanner-pill-dot"></div>
-                    <span>Kamera Aktif</span>
+                    <span id="txtStatusScanner">Kamera Aktif</span>
+                    <span id="badgeModeTugasLuar" class="badge-tugas-luar-active" style="display: none;">
+                        <i data-lucide="briefcase" style="width: 11px; height: 11px;"></i> Tugas Luar
+                    </span>
                 </div>
                 <div class="live-clock-badge">
                     <i data-lucide="clock" style="width: 13px; height: 13px;"></i>
@@ -785,6 +873,10 @@
                         <span class="result-info-val" id="resKategori">Datang Tepat Waktu</span>
                     </div>
                     <div class="result-info-row">
+                        <span class="result-info-label">Status Lokasi:</span>
+                        <span class="result-info-val" id="resLokasiStatus" style="color: var(--primary);">Lingkungan Sekolah</span>
+                    </div>
+                    <div class="result-info-row">
                         <span class="result-info-label">Waktu Scan:</span>
                         <span class="result-info-val" id="resWaktu">07:15:20 WITA</span>
                     </div>
@@ -822,6 +914,8 @@
         let currentFacingMode = "environment"; // default kamera belakang
         let isFlashOn = false;
         let userLocationValid = false;
+        let isModeTugasLuar = false;
+        let lastDistanceRecorded = null;
         let audioCtx = null;
         let autoDismissTimer = null;
 
@@ -862,7 +956,7 @@
                     const osc1 = ctx.createOscillator();
                     const gain1 = ctx.createGain();
                     osc1.type = 'sine';
-                    osc1.frequency.setValueAtTime(783.99, now); // G5
+                    osc1.frequency.setValueAtTime(783.99, now);
                     gain1.gain.setValueAtTime(0.3, now);
                     gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
                     osc1.connect(gain1);
@@ -873,7 +967,7 @@
                     const osc2 = ctx.createOscillator();
                     const gain2 = ctx.createGain();
                     osc2.type = 'sine';
-                    osc2.frequency.setValueAtTime(1046.50, now + 0.12); // C6
+                    osc2.frequency.setValueAtTime(1046.50, now + 0.12);
                     gain2.gain.setValueAtTime(0.35, now + 0.12);
                     gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
                     osc2.connect(gain2);
@@ -988,6 +1082,7 @@
 
         function kunciUlang() {
             localStorage.removeItem('aksesKameraSDIT');
+            isModeTugasLuar = false;
             if (html5QrCode) {
                 html5QrCode.stop().then(() => {
                     html5QrCode.clear();
@@ -1005,6 +1100,7 @@
 
         // ==================== GEOFENCING / RADIUS 500 METER ====================
         function keScreenLokasi() {
+            isModeTugasLuar = false;
             pindahScreen('screenLokasi');
             periksaLokasiGPS();
         }
@@ -1028,7 +1124,9 @@
             const badge = document.getElementById('locBadge');
             const jarakTxt = document.getElementById('locJarakTxt');
             const btnBuka = document.getElementById('btnBukaScanner');
+            const tugasLuarCard = document.getElementById('tugasLuarCard');
 
+            tugasLuarCard.classList.remove('show');
             badge.className = "loc-status-pill checking";
             badge.innerHTML = `<i data-lucide="loader-2" class="spin-icon" style="width: 14px; height: 14px;"></i> Mendeteksi Lokasi...`;
             lucide.createIcons();
@@ -1039,7 +1137,9 @@
                 badge.className = "loc-status-pill outside";
                 badge.innerHTML = `⚠️ GPS Tidak Didukung`;
                 jarakTxt.innerText = "N/A";
-                btnBuka.disabled = false; // fallback allow
+                tugasLuarCard.classList.add('show');
+                btnBuka.disabled = false;
+                lucide.createIcons();
                 return;
             }
 
@@ -1048,11 +1148,14 @@
                     const userLat = pos.coords.latitude;
                     const userLng = pos.coords.longitude;
                     const jarak = hitungJarakHaversine(userLat, userLng, TARGET_LAT, TARGET_LNG);
+                    lastDistanceRecorded = jarak;
 
                     jarakTxt.innerText = `${jarak} m`;
 
                     if (jarak <= MAX_RADIUS_METER) {
                         userLocationValid = true;
+                        isModeTugasLuar = false;
+                        tugasLuarCard.classList.remove('show');
                         badge.className = "loc-status-pill inside";
                         badge.innerHTML = `✅ Di Dalam Radius (${jarak}m)`;
                         btnBuka.disabled = false;
@@ -1062,25 +1165,41 @@
                         badge.className = "loc-status-pill outside";
                         badge.innerHTML = `❌ Di Luar Radius Sekolah (${jarak}m)`;
                         btnBuka.disabled = true;
-                        btnBuka.innerHTML = `⚠️ Berada di luar radius 500m`;
+                        btnBuka.innerHTML = `⚠️ Di Luar Radius (500m)`;
+                        // Tampilkan Konfirmasi Tugas Luar
+                        tugasLuarCard.classList.add('show');
                     }
                     lucide.createIcons();
                 },
                 (err) => {
                     badge.className = "loc-status-pill outside";
-                    badge.innerHTML = `⚠️ Izin Lokasi Diperlukan`;
+                    badge.innerHTML = `⚠️ GPS / Lokasi Belum Diizinkan`;
                     jarakTxt.innerText = "Izin Ditolak";
-                    btnBuka.disabled = false; // Fallback jika user mengizinkan bypass darurat
-                    btnBuka.innerHTML = `<i data-lucide="scan" style="width: 18px; height: 18px;"></i> Lanjut Pemindai (Darurat)`;
+                    tugasLuarCard.classList.add('show');
+                    btnBuka.disabled = true;
+                    btnBuka.innerHTML = `⚠️ Lokasi Belum Aktif`;
                     lucide.createIcons();
                 },
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
         }
 
+        function aktifkanModeTugasLuar() {
+            isModeTugasLuar = true;
+            keScreenScanner();
+        }
+
         // ==================== SCANNER & CAMERA CONTROL ====================
         function keScreenScanner() {
             pindahScreen('screenScanner');
+            
+            const badgeTL = document.getElementById('badgeModeTugasLuar');
+            if (isModeTugasLuar) {
+                badgeTL.style.display = "inline-flex";
+            } else {
+                badgeTL.style.display = "none";
+            }
+
             mulaiScanner();
         }
 
@@ -1123,7 +1242,6 @@
         function toggleFlash() {
             if (!html5QrCode) return;
             try {
-                // Mengakses track kamera html5-qrcode
                 const videoElement = document.querySelector("#reader video");
                 if (videoElement && videoElement.srcObject) {
                     const track = videoElement.srcObject.getVideoTracks()[0];
@@ -1141,7 +1259,7 @@
                             btn.classList.remove('active-flash');
                         }
                     } else {
-                        alert("Fitur lampu senter/flash tidak didukung oleh browser/kamera perangkat ini.");
+                        alert("Fitur lampu senter/flash tidak didukung oleh perangkat atau browser ini.");
                     }
                 }
             } catch (err) {
@@ -1173,6 +1291,7 @@
                     subtitle: 'Anda sudah melakukan scan sebelumnya. Harap tunggu 10 menit.',
                     qr: decodedText,
                     kategori: 'Double Scan (Cooldown)',
+                    lokasi: isModeTugasLuar ? 'Tugas Luar' : 'Lingkungan Sekolah',
                     waktu: waktuStr
                 });
             } else {
@@ -1184,6 +1303,7 @@
                 let modalData = {
                     type: 'success',
                     qr: decodedText,
+                    lokasi: isModeTugasLuar ? `Tugas Luar (${lastDistanceRecorded || '>500'}m)` : 'Lingkungan Sekolah',
                     waktu: waktuStr
                 };
 
@@ -1193,21 +1313,29 @@
                     if (isTerlambat) {
                         jalankanGetar('gagal');
                         playSoundFeedback('warning');
-                        ucapkanPesan('Maaf anda terlambat, tetap semangat yah');
+                        if (isModeTugasLuar) {
+                            ucapkanPesan('Presensi tugas luar tercatat. Maaf anda terlambat, tetap semangat yah.');
+                        } else {
+                            ucapkanPesan('Maaf anda terlambat, tetap semangat yah.');
+                        }
 
                         modalData.type = 'warning';
-                        modalData.title = 'Datang (Terlambat)';
+                        modalData.title = isModeTugasLuar ? 'Tugas Luar (Terlambat)' : 'Datang (Terlambat)';
                         modalData.subtitle = 'Presensi kehadiran tercatat lewat dari pukul 07:20.';
-                        modalData.kategori = 'Datang Terlambat';
+                        modalData.kategori = isModeTugasLuar ? 'Tugas Luar (Terlambat)' : 'Datang Terlambat';
                     } else {
                         jalankanGetar('sukses');
                         playSoundFeedback('success');
-                        ucapkanPesan('Alhamdulillah! Selamat, presensi datang berhasil!');
+                        if (isModeTugasLuar) {
+                            ucapkanPesan('Alhamdulillah! Presensi tugas luar berhasil.');
+                        } else {
+                            ucapkanPesan('Alhamdulillah! Selamat, presensi datang berhasil!');
+                        }
 
                         modalData.type = 'success';
-                        modalData.title = 'Datang Tepat Waktu';
-                        modalData.subtitle = 'Alhamdulillah, kehadiran pagi berhasil tercatat.';
-                        modalData.kategori = 'Datang Tepat Waktu';
+                        modalData.title = isModeTugasLuar ? 'Presensi Tugas Luar' : 'Datang Tepat Waktu';
+                        modalData.subtitle = isModeTugasLuar ? 'Kehadiran tugas luar berhasil diverifikasi.' : 'Alhamdulillah, kehadiran pagi berhasil tercatat.';
+                        modalData.kategori = isModeTugasLuar ? 'Tugas Luar (Tepat Waktu)' : 'Datang Tepat Waktu';
                     }
                 } else {
                     // Zona Siang / Pulang
@@ -1216,9 +1344,9 @@
                     ucapkanPesan("Terima kasih, hati-hati ki' di jalan.");
 
                     modalData.type = 'info';
-                    modalData.title = 'Presensi Pulang Berhasil';
+                    modalData.title = isModeTugasLuar ? 'Pulang (Tugas Luar)' : 'Presensi Pulang Berhasil';
                     modalData.subtitle = 'Terima kasih atas dedikasinya hari ini. Hati-hati di jalan.';
-                    modalData.kategori = 'Kepulangan';
+                    modalData.kategori = isModeTugasLuar ? 'Kepulangan (Tugas Luar)' : 'Kepulangan';
                 }
 
                 tampilkanModalHasil(modalData);
@@ -1233,6 +1361,7 @@
             const subEl = document.getElementById('resSubtitle');
             const qrEl = document.getElementById('resQrVal');
             const katEl = document.getElementById('resKategori');
+            const lokEl = document.getElementById('resLokasiStatus');
             const waktuEl = document.getElementById('resWaktu');
 
             iconBadge.className = `result-icon-badge ${data.type}`;
@@ -1240,10 +1369,15 @@
             subEl.innerText = data.subtitle;
             qrEl.innerText = data.qr;
             katEl.innerText = data.kategori;
+            lokEl.innerText = data.lokasi;
+            if (isModeTugasLuar) {
+                lokEl.style.color = "var(--blue-dark)";
+            } else {
+                lokEl.style.color = "var(--primary)";
+            }
             waktuEl.innerText = data.waktu;
 
             // Update Icon
-            const iconContainer = document.getElementById('resIcon');
             if (data.type === 'success') {
                 iconBadge.innerHTML = `<i data-lucide="check" style="width: 34px; height: 34px;"></i>`;
             } else if (data.type === 'warning') {
