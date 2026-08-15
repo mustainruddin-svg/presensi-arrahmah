@@ -638,17 +638,24 @@
             color: white;
         }
 
-        .result-title {
-            font-size: 18px;
+        .result-teacher-name {
+            font-size: 19px;
             font-weight: 800;
-            margin-bottom: 4px;
+            color: #0f172a;
+            margin-bottom: 3px;
+            letter-spacing: -0.3px;
         }
 
-        .result-subtitle {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 16px;
+        .result-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 14px;
         }
+
+        .result-title.status-success { color: var(--primary); }
+        .result-title.status-warning { color: var(--amber); }
+        .result-title.status-info { color: var(--blue); }
+        .result-title.status-error { color: var(--red); }
 
         .result-info-box {
             background: #f8fafc;
@@ -860,12 +867,12 @@
                 <div class="result-icon-badge success" id="resIconBadge">
                     <i data-lucide="check" id="resIcon" style="width: 34px; height: 34px;"></i>
                 </div>
-                <h3 class="result-title" id="resTitle">Presensi Berhasil!</h3>
-                <p class="result-subtitle" id="resSubtitle">Data berhasil diverifikasi dan tersimpan.</p>
+                <div class="result-teacher-name" id="resTeacherName">Nama Guru</div>
+                <h3 class="result-title status-success" id="resTitle">Presensi Berhasil!</h3>
 
                 <div class="result-info-box">
                     <div class="result-info-row">
-                        <span class="result-info-label">Kode / ID:</span>
+                        <span class="result-info-label">Kode QR:</span>
                         <span class="result-info-val" id="resQrVal">SDIT-000</span>
                     </div>
                     <div class="result-info-row">
@@ -896,6 +903,114 @@
     </div>
 
     <script>
+        // ==================== DATABASE GURU & PEGAWAI SDIT AR-RAHMAH ====================
+        const DATABASE_PEGAWAI = {
+            "SDIT-A001A": "Hasan Hamido, S.Pd., M.Si.",
+            "SDIT-A004A": "Masrudi",
+            "SDIT-A003A": "Jusria Kadir, S.Sos., M.Pd.",
+            "SDIT-D883C": "Mustain Ruddin, A.Md.",
+            "SDIT-87B29": "Inayatul Hidayah Syahrir, S.Pt., Gr.",
+            "SDIT-A002A": "Muharram Jaya, S.Pd.I.",
+            "SDIT-C640B": "Maryam, A.Md.",
+            "SDIT-45C26": "Najma S. Limonu, S.S., S.Pd., Gr.",
+            "SDIT-90CA6": "Arman, S.Pd.I., M.M., Gr.",
+            "SDIT-4E1F4": "Noer Chalish, S.E.",
+            "SDIT-87A92": "Masram, S.H., S.Pd., Gr.",
+            "SDIT-8F693": "Usman, S.Pd.I.",
+            "SDIT-AA5B1": "Hamsinasa, S.Pd.I., M.A., Gr.",
+            "SDIT-86327": "A. Surianti Ningsi, S.Pd.",
+            "SDIT-95F44": "Aan Al-Ikhsan Hasda, S.Pd.",
+            "SDIT-9FFCE": "Aliah Mansyur, S.E.",
+            "SDIT-7A408": "Andi Selviana, S.Pd., Gr.",
+            "SDIT-55D33": "Andri Yanti Lamakarau, S.Pd.I., Gr.",
+            "SDIT-91F73": "Aulia Rahmawati Taufik, S.Pd., Gr.",
+            "SDIT-C5DFB": "Ayatri Pratiwi D., S.Pd., Gr.",
+            "SDIT-80EA9": "Ayu Viviyani Astuti, S.Pd.",
+            "SDIT-A0601": "Baharuddin, S.H.I., Gr.",
+            "SDIT-457A7": "Dewiana, S.Pd.",
+            "SDIT-C3812": "Erlina Arifin, S.Pd., Gr.",
+            "SDIT-E0D54": "Erna Damayanti, S.Pd., M.Pd., Gr.",
+            "SDIT-55848": "Hamsah, S.T., Gr.",
+            "SDIT-B83B2": "Hasrah, S.Pd., Gr.",
+            "SDIT-87669": "Hastuti, S.S., S.Pd., Gr.",
+            "SDIT-651EC": "Herianti Riki, S.Pd., Gr.",
+            "SDIT-A7A9F": "Hermianti Muhajir, S.Pd., Gr.",
+            "SDIT-3B686": "Hilal Satriawan, S.Pd., M.Pd., Gr.",
+            "SDIT-585E5": "Hudal Fajriah, S.Pd., Gr.",
+            "SDIT-9CFCB": "Ilham, S.Pd., Gr.",
+            "SDIT-23D24": "Ismail Bobihu, S.Pd.I., Gr.",
+            "SDIT-C5EF0": "Kartina, S.T., Gr.",
+            "SDIT-32BA8": "Khaerati, S.Pd., Gr.",
+            "SDIT-25730": "M. Akil Husain, S.Pd.I.",
+            "SDIT-3CAF5": "Marwan, S.H.I.",
+            "SDIT-4647E": "Mahira, S.Pd., M.Pd.",
+            "SDIT-72155": "Mariati, S.Pd.I.",
+            "SDIT-91826": "Megawati, S.Pd., Gr.",
+            "SDIT-7B797": "Miftahul Jannah, S.Pd., Gr.",
+            "SDIT-C798C": "Muammar Qadafi, S.Kep., Ns.",
+            "SDIT-EB76E": "Muh. Idris P., S.Pd., M.Pd.",
+            "SDIT-64B52": "Muhammad Fadel, S.Pd., Gr.",
+            "SDIT-E28C3": "Muhammad Fadly Ilyas, S.Pd., M.Pd., Gr.",
+            "SDIT-CF5AA": "Murniati, S.Si., S.Pd., Gr.",
+            "SDIT-58B95": "Nur Intan Wulandari, S.Pd., Gr.",
+            "SDIT-AB7D5": "Nur Rahmah, S.Pd., Gr.",
+            "SDIT-CCF25": "Nurlia Hanaping, S.S., Gr.",
+            "SDIT-6AABB": "Nurul Adawiah Laeka, S.Pd., Gr.",
+            "SDIT-DA0E4": "Puspa Amelia, S.Pd.",
+            "SDIT-550B8": "Putri Dayana Mursalim, S.Si., S.Pd., Gr.",
+            "SDIT-7E0D2": "Rahmawanti, S.E., Gr.",
+            "SDIT-6C98F": "Romi R. Lebang, S.Sos., M.A.P.",
+            "SDIT-833A4": "Rosdiana, S.Pd.I., Gr.",
+            "SDIT-D5DCC": "Rosnani Alimuddin, S. Pd.",
+            "SDIT-453DF": "Satriawan A. Rasyid, S.Pd., Gr.",
+            "SDIT-92BEA": "Shabrina Dirham H.S., S.Pd., Gr.",
+            "SDIT-26113": "Siti Faridah, S.S., S.Pd., Gr.",
+            "SDIT-44D60": "Siti Fathin Faizah Yunus, S.Pd., Gr.",
+            "SDIT-86044": "Sitti Fatimah, S.Pd., Gr.",
+            "SDIT-B80AA": "St. Marwah, S.Pd.",
+            "SDIT-1F1DA": "Suciyanengsi, S.Pd., Gr.",
+            "SDIT-69495": "Syarif Dai, S.Pd.",
+            "SDIT-1DC3B": "Syarifah Namratul Aulia, S.S.",
+            "SDIT-336A9": "Ulpa Reni, S.Pd.",
+            "SDIT-2DD9F": "Yamlik, S.S.",
+            "SDIT-C6F09": "Zahra Mufliha Muslim, S.Pd.",
+            "SDIT-7C8FB": "Angriana, S.I.P.",
+            "SDIT-31765": "Nurul Wahida Istiqomah, S.St.",
+            "SDIT-24E2A": "Rachmat Arsyad, S.I.P.",
+            "SDIT-50F10": "Sri Ernawati S.Pd.I",
+            "SDIT-35A4D": "A. Nurul Mujahidah Muhammadiyah, S.Si.",
+            "SDIT-D10A6": "Annisa Nur Ramadhani, S.Pd.",
+            "SDIT-C09E3": "Ardila Pratiwi Hasrah, S.Tr.Li.",
+            "SDIT-4333B": "Asmiati, S.Pd.",
+            "SDIT-6D226": "Asniati",
+            "SDIT-8A4BA": "Irma Yanti, S.Pd.",
+            "SDIT-CDA5F": "Shofiyyah Mushlihah H, S.Pd.",
+            "SDIT-81FAC": "Adi Ambo Nai",
+            "SDIT-42328": "Iskandar, S.Pd.I.",
+            "SDIT-D8BEB": "Burhanuddin",
+            "SDIT-816B9": "Rohana",
+            "SDIT-GR008": "Nurul Amalia, S.Pd.",
+            "SDIT-GR009": "Asri Rahayu, S.Pd.",
+            "SDIT-GR010": "Daneya, S.Bns.",
+            "SDIT-GR011": "Nur Syahwa Alya Putri, S.Pd.",
+            "SDIT-GR012": "Sayekti Palupi, S.Pd., Gr.",
+            "SDIT-F00E4": "Muhammad Arif Juanda, S.Ag.",
+            "SDIT-SC007": "Muh. Febri Ikhwanullah",
+            "SDIT-67354": "Faisal",
+            "SDIT-6C4FA": "Heriyani",
+            "SDIT-390CE": "Ernawati",
+            "SDIT-BA70D": "Miskan Suratman",
+            "SDIT-45C19": "M. Yunus"
+        };
+
+        // Fungsi mengekstrak nama panggilan untuk ucapan suara robot (tanpa gelar panjang)
+        function ambilNamaUntukSuara(kode, namaLengkap) {
+            if (!namaLengkap) return "Ustadz Ustadzah";
+            // Ambil bagian nama sebelum koma (menghilangkan gelar seperti S.Pd., M.Si.)
+            let namaBersih = namaLengkap.split(',')[0].trim();
+            return namaBersih;
+        }
+
         // ==================== KONFIGURASI ====================
         const PIN_RAHASIA = "7788"; 
         const DURASI_AKTIF = 12 * 60 * 60 * 1000; // 12 Jam
@@ -1267,10 +1382,11 @@
             }
         }
 
-        // ==================== LOGIKA SCAN & NOTIFIKASI ====================
+        // ==================== LOGIKA SCAN & NOTIFIKASI SUARA NAMA ====================
         function onScanSuccess(decodedText) {
             if (isMesinJeda) return;
 
+            const kodeBersih = decodedText.trim();
             const currentTime = Date.now();
             isMesinJeda = true;
 
@@ -1279,30 +1395,35 @@
             const menit = now.getMinutes();
             const waktuStr = now.toLocaleTimeString('id-ID', { hour12: false }) + " WITA";
 
-            // Cek Double Scan
-            if (scanHistory[decodedText] && (currentTime - scanHistory[decodedText] < COOLDOWN_TIME)) {
+            // Dapatkan Data Guru / Pegawai
+            const namaLengkap = DATABASE_PEGAWAI[kodeBersih] || "Tamu / Pegawai";
+            const namaPanggilan = ambilNamaUntukSuara(kodeBersih, DATABASE_PEGAWAI[kodeBersih]);
+
+            // Cek Double Scan (Anti Dobel 10 Menit)
+            if (scanHistory[kodeBersih] && (currentTime - scanHistory[kodeBersih] < COOLDOWN_TIME)) {
                 jalankanGetar('gagal');
                 playSoundFeedback('warning');
-                ucapkanPesan('Maaf Ustadz Ustadzah, Anda sudah presensi sebelumnya.');
+                ucapkanPesan(`Maaf ${namaPanggilan}, Anda sudah presensi sebelumnya.`);
 
                 tampilkanModalHasil({
                     type: 'warning',
+                    teacherName: namaLengkap,
                     title: 'Presensi Terduplikasi',
-                    subtitle: 'Anda sudah melakukan scan sebelumnya. Harap tunggu 10 menit.',
-                    qr: decodedText,
+                    qr: kodeBersih,
                     kategori: 'Double Scan (Cooldown)',
                     lokasi: isModeTugasLuar ? 'Tugas Luar' : 'Lingkungan Sekolah',
                     waktu: waktuStr
                 });
             } else {
-                // Scan Berhasil
-                scanHistory[decodedText] = currentTime;
-                document.getElementById('qrInput').value = decodedText;
+                // Scan Berhasil & Submit ke Form
+                scanHistory[kodeBersih] = currentTime;
+                document.getElementById('qrInput').value = kodeBersih;
                 document.getElementById('presensiForm').submit();
 
                 let modalData = {
                     type: 'success',
-                    qr: decodedText,
+                    teacherName: namaLengkap,
+                    qr: kodeBersih,
                     lokasi: isModeTugasLuar ? `Tugas Luar (${lastDistanceRecorded || '>500'}m)` : 'Lingkungan Sekolah',
                     waktu: waktuStr
                 };
@@ -1313,39 +1434,38 @@
                     if (isTerlambat) {
                         jalankanGetar('gagal');
                         playSoundFeedback('warning');
+                        
                         if (isModeTugasLuar) {
-                            ucapkanPesan('Presensi tugas luar tercatat. Maaf anda terlambat, tetap semangat yah.');
+                            ucapkanPesan(`Presensi tugas luar tercatat. Maaf ${namaPanggilan}, Anda terlambat.`);
                         } else {
-                            ucapkanPesan('Maaf anda terlambat, tetap semangat yah.');
+                            ucapkanPesan(`Maaf ${namaPanggilan}, Anda terlambat, tetap semangat yah.`);
                         }
 
                         modalData.type = 'warning';
-                        modalData.title = isModeTugasLuar ? 'Tugas Luar (Terlambat)' : 'Datang (Terlambat)';
-                        modalData.subtitle = 'Presensi kehadiran tercatat lewat dari pukul 07:20.';
+                        modalData.title = isModeTugasLuar ? 'Presensi Tugas Luar (Terlambat)' : 'Datang (Terlambat)';
                         modalData.kategori = isModeTugasLuar ? 'Tugas Luar (Terlambat)' : 'Datang Terlambat';
                     } else {
                         jalankanGetar('sukses');
                         playSoundFeedback('success');
+
                         if (isModeTugasLuar) {
-                            ucapkanPesan('Alhamdulillah! Presensi tugas luar berhasil.');
+                            ucapkanPesan(`Alhamdulillah! Presensi tugas luar berhasil, ${namaPanggilan}.`);
                         } else {
-                            ucapkanPesan('Alhamdulillah! Selamat, presensi datang berhasil!');
+                            ucapkanPesan(`Alhamdulillah! Selamat datang ${namaPanggilan}, presensi datang berhasil.`);
                         }
 
                         modalData.type = 'success';
-                        modalData.title = isModeTugasLuar ? 'Presensi Tugas Luar' : 'Datang Tepat Waktu';
-                        modalData.subtitle = isModeTugasLuar ? 'Kehadiran tugas luar berhasil diverifikasi.' : 'Alhamdulillah, kehadiran pagi berhasil tercatat.';
+                        modalData.title = isModeTugasLuar ? 'Presensi Tugas Luar Berhasil' : 'Datang Tepat Waktu';
                         modalData.kategori = isModeTugasLuar ? 'Tugas Luar (Tepat Waktu)' : 'Datang Tepat Waktu';
                     }
                 } else {
                     // Zona Siang / Pulang
                     jalankanGetar('sukses');
                     playSoundFeedback('success');
-                    ucapkanPesan("Terima kasih, hati-hati ki' di jalan.");
+                    ucapkanPesan(`Terima kasih ${namaPanggilan}, hati-hati ki' di jalan.`);
 
                     modalData.type = 'info';
-                    modalData.title = isModeTugasLuar ? 'Pulang (Tugas Luar)' : 'Presensi Pulang Berhasil';
-                    modalData.subtitle = 'Terima kasih atas dedikasinya hari ini. Hati-hati di jalan.';
+                    modalData.title = isModeTugasLuar ? 'Pulang (Tugas Luar) Berhasil' : 'Presensi Pulang Berhasil';
                     modalData.kategori = isModeTugasLuar ? 'Kepulangan (Tugas Luar)' : 'Kepulangan';
                 }
 
@@ -1357,19 +1477,21 @@
         function tampilkanModalHasil(data) {
             const modal = document.getElementById('modalResult');
             const iconBadge = document.getElementById('resIconBadge');
+            const teacherNameEl = document.getElementById('resTeacherName');
             const titleEl = document.getElementById('resTitle');
-            const subEl = document.getElementById('resSubtitle');
             const qrEl = document.getElementById('resQrVal');
             const katEl = document.getElementById('resKategori');
             const lokEl = document.getElementById('resLokasiStatus');
             const waktuEl = document.getElementById('resWaktu');
 
             iconBadge.className = `result-icon-badge ${data.type}`;
+            teacherNameEl.innerText = data.teacherName;
             titleEl.innerText = data.title;
-            subEl.innerText = data.subtitle;
+            titleEl.className = `result-title status-${data.type}`;
             qrEl.innerText = data.qr;
             katEl.innerText = data.kategori;
             lokEl.innerText = data.lokasi;
+            
             if (isModeTugasLuar) {
                 lokEl.style.color = "var(--blue-dark)";
             } else {
