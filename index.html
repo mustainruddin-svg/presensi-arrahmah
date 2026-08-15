@@ -4,250 +4,1271 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Presensi Mobile SDIT Ar-Rahmah</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- HTML5 QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
     <style>
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            text-align: center; 
-            margin: 0; 
-            padding: 20px; 
-            background-color: #f4f7f6; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            min-height: 100vh; 
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --primary-light: #d1fae5;
+            --accent: #10b981;
+            --amber: #f59e0b;
+            --blue: #2563eb;
+            --red: #ef4444;
+            --bg: #f0fdf4;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
         }
-        .container { 
-            background-color: white; 
-            padding: 30px 20px; 
-            border-radius: 12px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
-            width: 100%; 
-            max-width: 450px; 
+
+        * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
-        h2 { color: #2c3e50; margin-bottom: 5px; font-size: 22px; }
-        p { color: #7f8c8d; margin-bottom: 20px; font-size: 14px; line-height: 1.5; }
-        
-        #pinScreen { display: block; }
-        input[type="number"] { 
-            padding: 15px; 
-            font-size: 24px; 
-            width: 80%; 
-            text-align: center; 
-            border: 2px solid #3498db; 
-            border-radius: 8px; 
-            margin-bottom: 15px; 
-            letter-spacing: 5px;
-            font-weight: bold;
+
+        body {
+            background: linear-gradient(145deg, #e8f5e9 0%, #f0fdf4 50%, #e0f2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            color: var(--text-main);
         }
-        button { 
-            background-color: #27ae60; 
-            color: white; 
-            border: none; 
-            padding: 15px; 
-            font-size: 16px; 
-            border-radius: 8px; 
-            cursor: pointer; 
-            font-weight: bold; 
-            width: 80%;
-            transition: 0.3s;
+
+        .app-card {
+            background: var(--surface);
+            width: 100%;
+            max-width: 440px;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(5, 150, 105, 0.15), var(--shadow-xl);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            position: relative;
+            transition: all 0.3s ease;
         }
-        button:hover { background-color: #219a52; }
-        
-        #scannerScreen { display: none; }
-        #reader { 
-            width: 100%; 
-            border-radius: 12px; 
-            overflow: hidden; 
-            margin-bottom: 15px; 
-            border: 3px solid #bdc3c7; 
-            transition: 0.3s;
+
+        /* Top Header */
+        .brand-header {
+            padding: 24px 20px 16px;
+            text-align: center;
+            background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+            border-bottom: 1px solid var(--border);
+            position: relative;
         }
-        .kamera-jeda {
-            border-color: #f39c12 !important;
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #064e3b;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* Screen Sections */
+        .screen {
+            display: none;
+            padding: 24px 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==================== 1. PIN KEYPAD SCREEN ==================== */
+        .pin-screen-content {
+            text-align: center;
+        }
+
+        .icon-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: #ecfdf5;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            border: 2px solid #a7f3d0;
+        }
+
+        .pin-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .pin-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .pin-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            background: transparent;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .pin-dot.filled {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .pin-dot.error {
+            background: var(--red);
+            border-color: var(--red);
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        /* Visual Touch Numpad */
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 290px;
+            margin: 0 auto;
+        }
+
+        .num-btn {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            height: 62px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: var(--shadow-sm);
+            user-select: none;
+        }
+
+        .num-btn:active {
+            background: #e2e8f0;
+            transform: scale(0.92);
+        }
+
+        .num-btn.btn-action {
+            font-size: 14px;
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        .num-btn.btn-action:active {
+            color: var(--text-main);
+        }
+
+        .pin-error-msg {
+            color: var(--red);
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 14px;
+            min-height: 20px;
+        }
+
+        /* ==================== 2. LOCATION VERIFICATION SCREEN ==================== */
+        .loc-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .loc-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .loc-status-pill.inside {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .loc-status-pill.outside {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .loc-status-pill.checking {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .loc-meter-box {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: white;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin: 14px 0 8px;
+        }
+
+        .loc-meter-item {
+            text-align: center;
+        }
+
+        .loc-meter-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .loc-meter-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+
+        .loc-target-info {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+        }
+
+        .primary-btn:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        .primary-btn:active {
+            transform: translateY(1px);
+        }
+
+        .primary-btn:disabled {
+            background: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
             opacity: 0.7;
         }
 
-        iframe { display: none; }
-        .status { 
-            margin-top: 15px; 
-            font-size: 16px; 
-            color: white; 
-            background-color: #27ae60; 
-            padding: 12px; 
-            border-radius: 8px; 
-            font-weight: bold; 
-            opacity: 0; 
-            transition: 0.3s; 
+        .secondary-btn {
+            background: white;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            width: 100%;
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            transition: 0.2s;
         }
+
+        .secondary-btn:active {
+            background: #f1f5f9;
+        }
+
+        /* ==================== 3. SCANNER SCREEN ==================== */
+        .scanner-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            background: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .scanner-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .scanner-pill-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulseDot 1.5s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.3); }
+        }
+
+        /* Camera Box & Futuristic Laser Overlay */
+        .camera-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #0f172a;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            aspect-ratio: 1/1;
+        }
+
+        #reader {
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+        }
+
+        #reader video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border-radius: 24px;
+        }
+
+        /* Scanner Frame & Laser Animation */
+        .scanner-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .scan-target-box {
+            width: 220px;
+            height: 220px;
+            position: relative;
+        }
+
+        /* Corner Brackets */
+        .corner {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-color: #34d399;
+            border-style: solid;
+        }
+
+        .corner-tl { top: 0; left: 0; border-width: 4px 0 0 4px; border-top-left-radius: 12px; }
+        .corner-tr { top: 0; right: 0; border-width: 4px 4px 0 0; border-top-right-radius: 12px; }
+        .corner-bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 12px; }
+        .corner-br { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 12px; }
+
+        /* Laser Line Effect */
+        .laser-beam {
+            position: absolute;
+            left: 5px;
+            right: 5px;
+            height: 3px;
+            background: linear-gradient(90deg, rgba(16,185,129,0) 0%, #10b981 30%, #34d399 50%, #10b981 70%, rgba(16,185,129,0) 100%);
+            box-shadow: 0 0 15px 3px #10b981, 0 0 25px 6px rgba(52, 211, 153, 0.6);
+            border-radius: 50%;
+            animation: laserSweep 2.2s infinite ease-in-out;
+        }
+
+        @keyframes laserSweep {
+            0% { top: 8px; opacity: 0.3; }
+            50% { top: calc(100% - 12px); opacity: 1; }
+            100% { top: 8px; opacity: 0.3; }
+        }
+
+        /* Camera Controls Action Bar */
+        .camera-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .cam-btn {
+            flex: 1;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            color: #334155;
+            padding: 12px 10px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cam-btn:active {
+            background: #e2e8f0;
+            transform: scale(0.97);
+        }
+
+        .cam-btn.active-flash {
+            background: #fef08a;
+            border-color: #eab308;
+            color: #854d0e;
+        }
+
+        /* ==================== 4. MODAL POPUP HASIL SCAN (ESTETIK) ==================== */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 50;
+            padding: 12px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .result-card {
+            background: white;
+            width: 100%;
+            border-radius: 24px;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.15);
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .result-icon-badge {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            margin: -48px auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .result-icon-badge.success {
+            background: #10b981;
+            color: white;
+        }
+
+        .result-icon-badge.warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .result-icon-badge.info {
+            background: #2563eb;
+            color: white;
+        }
+
+        .result-icon-badge.error {
+            background: #ef4444;
+            color: white;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .result-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .result-info-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: left;
+            margin-bottom: 16px;
+        }
+
+        .result-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            padding: 4px 0;
+        }
+
+        .result-info-row:not(:last-child) {
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+        }
+
+        .result-info-label {
+            color: var(--text-muted);
+        }
+
+        .result-info-val {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .live-clock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        /* Iframe */
+        iframe { display: none; }
     </style>
 </head>
-<body onload="cekAkses()">
+<body onload="initApp()">
 
-    <div class="container">
-        <div id="pinScreen">
-            <h2>Gembok Keamanan</h2>
-            <p>Sistem ini dilindungi. Masukkan PIN Petugas untuk mengaktifkan pemindai.</p>
-            <input type="number" id="pinInput" placeholder="****">
-            <br>
-            <button onclick="verifikasiPin()">Buka Pemindai</button>
-            <p id="pesanError" style="color: #e74c3c; font-weight: bold; display: none; margin-top: 15px;">❌ PIN Salah!</p>
+    <div class="app-card">
+        <!-- HEADER -->
+        <div class="brand-header">
+            <div class="brand-badge">
+                <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i>
+                Sistem Presensi
+            </div>
+            <h1 class="brand-title">SDIT Ar-Rahmah</h1>
+            <p class="brand-subtitle">Presensi Cepat, Akurat & Terintegrasi</p>
         </div>
 
-        <div id="scannerScreen">
-            <h2>Presensi Ar-Rahmah</h2>
-            <p>Arahkan QR Code pada ID Card ke kamera HP</p>
-            
-            <div id="reader"></div>
+        <!-- ================= 1. SCREEN PIN ================= -->
+        <div id="screenPin" class="screen active">
+            <div class="pin-screen-content">
+                <div class="icon-circle">
+                    <i data-lucide="lock" style="width: 28px; height: 28px;"></i>
+                </div>
+                <h2 class="pin-title">Gembok Keamanan</h2>
+                <p class="pin-desc">Masukkan 4 digit PIN Petugas untuk mengaktifkan pemindai presensi.</p>
 
-            <form action="https://docs.google.com/forms/d/e/1FAIpQLSd_1_DN7WoBMtZEaRD5UhXT55YcNBqiqS2s4y9kKsDjxSP2OA/formResponse" method="POST" target="hidden_iframe" id="presensiForm">
-                <input type="hidden" name="entry.87698692" id="qrInput">
-            </form>
+                <div class="pin-dots" id="pinDots">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
 
-            <div class="status" id="statusPesan">✅ Presensi Berhasil!</div>
+                <!-- Touch Friendly Numpad -->
+                <div class="keypad-grid">
+                    <button class="num-btn" onclick="tekanPin('1')">1</button>
+                    <button class="num-btn" onclick="tekanPin('2')">2</button>
+                    <button class="num-btn" onclick="tekanPin('3')">3</button>
+                    <button class="num-btn" onclick="tekanPin('4')">4</button>
+                    <button class="num-btn" onclick="tekanPin('5')">5</button>
+                    <button class="num-btn" onclick="tekanPin('6')">6</button>
+                    <button class="num-btn" onclick="tekanPin('7')">7</button>
+                    <button class="num-btn" onclick="tekanPin('8')">8</button>
+                    <button class="num-btn" onclick="tekanPin('9')">9</button>
+                    <button class="num-btn btn-action" onclick="resetPin()">Hapus</button>
+                    <button class="num-btn" onclick="tekanPin('0')">0</button>
+                    <button class="num-btn btn-action" onclick="hapusSatuPin()">
+                        <i data-lucide="delete" style="width: 20px; height: 20px;"></i>
+                    </button>
+                </div>
+
+                <div class="pin-error-msg" id="pinErrorText"></div>
+            </div>
         </div>
+
+        <!-- ================= 2. SCREEN LOKASI (GEOFENCING) ================= -->
+        <div id="screenLokasi" class="screen">
+            <div style="text-align: center;">
+                <div class="icon-circle" style="background: #e0f2fe; color: #0284c7; border-color: #bae6fd;">
+                    <i data-lucide="map-pin" style="width: 28px; height: 28px;"></i>
+                </div>
+                <h2 class="pin-title">Verifikasi Radius Sekolah</h2>
+                <p class="pin-desc">Pastikan perangkat Anda berada di lingkungan sekolah SDIT Ar-Rahmah (Maks 500 Meter).</p>
+            </div>
+
+            <div class="loc-card">
+                <div id="locBadge" class="loc-status-pill checking">
+                    <i data-lucide="loader-2" class="spin-icon" style="width: 14px; height: 14px;"></i>
+                    Mengecek Titik GPS...
+                </div>
+
+                <div class="loc-meter-box">
+                    <div class="loc-meter-item">
+                        <div class="loc-meter-label">Jarak Anda</div>
+                        <div class="loc-meter-value" id="locJarakTxt">-- m</div>
+                    </div>
+                    <div style="width: 1px; height: 32px; background: var(--border);"></div>
+                    <div class="loc-meter-item">
+                        <div class="loc-meter-label">Batas Radius</div>
+                        <div class="loc-meter-value" style="color: var(--primary);">500 m</div>
+                    </div>
+                </div>
+
+                <p class="loc-target-info" id="locInfoTxt">
+                    Titik Acuan: SDIT Ar-Rahmah (Tamalanrea)
+                </p>
+            </div>
+
+            <button id="btnBukaScanner" class="primary-btn" onclick="keScreenScanner()" disabled>
+                <i data-lucide="scan" style="width: 18px; height: 18px;"></i>
+                Buka Pemindai Kamera
+            </button>
+
+            <button class="secondary-btn" onclick="periksaLokasiGPS()">
+                <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i>
+                Refresh / Cek Ulang Lokasi
+            </button>
+        </div>
+
+        <!-- ================= 3. SCREEN SCANNER ================= -->
+        <div id="screenScanner" class="screen">
+            <div class="scanner-top-bar">
+                <div class="scanner-pill">
+                    <div class="scanner-pill-dot"></div>
+                    <span>Kamera Aktif</span>
+                </div>
+                <div class="live-clock-badge">
+                    <i data-lucide="clock" style="width: 13px; height: 13px;"></i>
+                    <span id="liveClock">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- Viewfinder with Laser Sweep Animation -->
+            <div class="camera-wrapper">
+                <div id="reader"></div>
+                <div class="scanner-overlay">
+                    <div class="scan-target-box">
+                        <div class="corner corner-tl"></div>
+                        <div class="corner corner-tr"></div>
+                        <div class="corner corner-bl"></div>
+                        <div class="corner corner-br"></div>
+                        <div class="laser-beam"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Camera Controls (Ganti Kamera & Flash Senter) -->
+            <div class="camera-actions">
+                <button class="cam-btn" onclick="gantiKamera()">
+                    <i data-lucide="switch-camera" style="width: 16px; height: 16px;"></i>
+                    Ganti Kamera
+                </button>
+                <button class="cam-btn" id="btnFlash" onclick="toggleFlash()">
+                    <i data-lucide="zap" style="width: 16px; height: 16px;"></i>
+                    Senter (Flash)
+                </button>
+                <button class="cam-btn" style="flex: 0.6; color: var(--red);" onclick="kunciUlang()">
+                    <i data-lucide="log-out" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= 4. MODAL POPUP HASIL SCAN (ESTETIK) ================= -->
+        <div class="modal-backdrop" id="modalResult">
+            <div class="result-card">
+                <div class="result-icon-badge success" id="resIconBadge">
+                    <i data-lucide="check" id="resIcon" style="width: 34px; height: 34px;"></i>
+                </div>
+                <h3 class="result-title" id="resTitle">Presensi Berhasil!</h3>
+                <p class="result-subtitle" id="resSubtitle">Data berhasil diverifikasi dan tersimpan.</p>
+
+                <div class="result-info-box">
+                    <div class="result-info-row">
+                        <span class="result-info-label">Kode / ID:</span>
+                        <span class="result-info-val" id="resQrVal">SDIT-000</span>
+                    </div>
+                    <div class="result-info-row">
+                        <span class="result-info-label">Kategori:</span>
+                        <span class="result-info-val" id="resKategori">Datang Tepat Waktu</span>
+                    </div>
+                    <div class="result-info-row">
+                        <span class="result-info-label">Waktu Scan:</span>
+                        <span class="result-info-val" id="resWaktu">07:15:20 WITA</span>
+                    </div>
+                </div>
+
+                <button class="primary-btn" style="padding: 12px;" onclick="tutupModalHasil()">
+                    Lanjut Scan Berikutnya
+                </button>
+            </div>
+        </div>
+
+        <!-- Google Form Target -->
+        <form action="https://docs.google.com/forms/d/e/1FAIpQLSd_1_DN7WoBMtZEaRD5UhXT55YcNBqiqS2s4y9kKsDjxSP2OA/formResponse" method="POST" target="hidden_iframe" id="presensiForm">
+            <input type="hidden" name="entry.87698692" id="qrInput">
+        </form>
+        <iframe name="hidden_iframe" id="hidden_iframe"></iframe>
     </div>
 
-    <iframe name="hidden_iframe" id="hidden_iframe"></iframe>
-
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-
     <script>
+        // ==================== KONFIGURASI ====================
         const PIN_RAHASIA = "7788"; 
-        const DURASI_AKTIF = 12 * 60 * 60 * 1000; 
+        const DURASI_AKTIF = 12 * 60 * 60 * 1000; // 12 Jam
+        const COOLDOWN_TIME = 10 * 60 * 1000; // Anti Double-Scan 10 Menit
 
-        // MESIN ROBOT SUARA
+        // KOORDINAT TARGET: SDIT Ar-Rahmah Makassar
+        const TARGET_LAT = -5.1448;
+        const TARGET_LNG = 119.4942;
+        const MAX_RADIUS_METER = 500; // Radius 500 Meter
+
+        // ==================== STATE APLIKASI ====================
+        let inputPinString = "";
+        let scanHistory = {};
+        let isMesinJeda = false;
+        let html5QrCode = null;
+        let currentFacingMode = "environment"; // default kamera belakang
+        let isFlashOn = false;
+        let userLocationValid = false;
+        let audioCtx = null;
+        let autoDismissTimer = null;
+
+        // Inisialisasi Lucide Icons & Jam Realtime
+        function initApp() {
+            lucide.createIcons();
+            jalankanJamRealtime();
+            cekAksesOtomatis();
+        }
+
+        function jalankanJamRealtime() {
+            setInterval(() => {
+                const now = new Date();
+                const str = now.toLocaleTimeString('id-ID', { hour12: false });
+                const el = document.getElementById('liveClock');
+                if (el) el.innerText = str;
+            }, 1000);
+        }
+
+        // ==================== AUDIO SYNTHESIZER (WEB AUDIO API FALLBACK) ====================
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSoundFeedback(type) {
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+
+                if (type === 'success') {
+                    // Double Pleasant Chime (G5 -> C6)
+                    const osc1 = ctx.createOscillator();
+                    const gain1 = ctx.createGain();
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(783.99, now); // G5
+                    gain1.gain.setValueAtTime(0.3, now);
+                    gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                    osc1.connect(gain1);
+                    gain1.connect(ctx.destination);
+                    osc1.start(now);
+                    osc1.stop(now + 0.18);
+
+                    const osc2 = ctx.createOscillator();
+                    const gain2 = ctx.createGain();
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(1046.50, now + 0.12); // C6
+                    gain2.gain.setValueAtTime(0.35, now + 0.12);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc2.connect(gain2);
+                    gain2.connect(ctx.destination);
+                    osc2.start(now + 0.12);
+                    osc2.stop(now + 0.4);
+                } else if (type === 'warning') {
+                    // Warning tone (E5 -> D5)
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(659.25, now);
+                    osc.frequency.setValueAtTime(587.33, now + 0.15);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'error') {
+                    // Low buzz
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    gain.gain.setValueAtTime(0.4, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                }
+            } catch (e) {
+                console.log("Audio synthesis not available:", e);
+            }
+        }
+
+        // ==================== SPEECH & HAPTIC ====================
         function ucapkanPesan(teks) {
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
                 const ucapan = new SpeechSynthesisUtterance(teks);
                 ucapan.lang = 'id-ID'; 
                 ucapan.rate = 1.0; 
-                ucapan.pitch = 1.3; 
+                ucapan.pitch = 1.2; 
                 window.speechSynthesis.speak(ucapan);
             }
         }
 
-        // MESIN GETAR (HAPTIC FEEDBACK)
         function jalankanGetar(tipe) {
             if ("vibrate" in navigator) {
-                if (tipe === 'sukses') {
-                    navigator.vibrate([200, 100, 200]);
-                } else if (tipe === 'gagal') {
-                    navigator.vibrate(800);
+                if (tipe === 'sukses') navigator.vibrate([150, 80, 150]);
+                else if (tipe === 'gagal') navigator.vibrate([400, 100, 400]);
+            }
+        }
+
+        // ==================== SISTEM PIN VISUAL ====================
+        function tekanPin(angka) {
+            if (inputPinString.length < 4) {
+                inputPinString += angka;
+                updatePinDots();
+                if (inputPinString.length === 4) {
+                    setTimeout(verifikasiPin, 150);
                 }
             }
         }
 
-        function cekAkses() {
-            const waktuKadaluarsa = localStorage.getItem('aksesKameraSDIT');
-            if (waktuKadaluarsa && Date.now() < parseInt(waktuKadaluarsa)) {
-                bukaKamera(); 
+        function hapusSatuPin() {
+            if (inputPinString.length > 0) {
+                inputPinString = inputPinString.slice(0, -1);
+                updatePinDots();
             }
+        }
+
+        function resetPin() {
+            inputPinString = "";
+            updatePinDots();
+        }
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll('.pin-dot');
+            dots.forEach((dot, index) => {
+                if (index < inputPinString.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled', 'error');
+                }
+            });
+            document.getElementById('pinErrorText').innerText = "";
         }
 
         function verifikasiPin() {
-            const input = document.getElementById('pinInput').value;
-            if (input === PIN_RAHASIA) {
+            if (inputPinString === PIN_RAHASIA) {
                 localStorage.setItem('aksesKameraSDIT', Date.now() + DURASI_AKTIF);
-                bukaKamera();
+                keScreenLokasi();
             } else {
-                document.getElementById('pesanError').style.display = 'block';
-                setTimeout(() => { document.getElementById('pesanError').style.display = 'none'; }, 3000);
+                jalankanGetar('gagal');
+                playSoundFeedback('error');
+                const dots = document.querySelectorAll('.pin-dot');
+                dots.forEach(d => d.classList.add('error'));
+                document.getElementById('pinErrorText').innerText = "❌ PIN Salah! Silakan coba lagi.";
+                setTimeout(resetPin, 900);
             }
         }
 
-        function bukaKamera() {
-            document.getElementById('pinScreen').style.display = 'none';
-            document.getElementById('scannerScreen').style.display = 'block';
-            mulaiScannerMurni();
+        function cekAksesOtomatis() {
+            const waktuKadaluarsa = localStorage.getItem('aksesKameraSDIT');
+            if (waktuKadaluarsa && Date.now() < parseInt(waktuKadaluarsa)) {
+                keScreenLokasi();
+            }
         }
 
-        const scanHistory = {}; 
-        const COOLDOWN_TIME = 10 * 60 * 1000; 
-        
-        let isMesinJeda = false; 
-        let html5QrCode;
+        function kunciUlang() {
+            localStorage.removeItem('aksesKameraSDIT');
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode.clear();
+                    pindahScreen('screenPin');
+                    resetPin();
+                }).catch(() => {
+                    pindahScreen('screenPin');
+                    resetPin();
+                });
+            } else {
+                pindahScreen('screenPin');
+                resetPin();
+            }
+        }
 
-        function mulaiScannerMurni() {
+        // ==================== GEOFENCING / RADIUS 500 METER ====================
+        function keScreenLokasi() {
+            pindahScreen('screenLokasi');
+            periksaLokasiGPS();
+        }
+
+        function hitungJarakHaversine(lat1, lon1, lat2, lon2) {
+            const R = 6371e3; // Meter
+            const phi1 = lat1 * Math.PI / 180;
+            const phi2 = lat2 * Math.PI / 180;
+            const deltaPhi = (lat2 - lat1) * Math.PI / 180;
+            const deltaLambda = (lon2 - lon1) * Math.PI / 180;
+
+            const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+                      Math.cos(phi1) * Math.cos(phi2) *
+                      Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+            return Math.round(R * c); // Jarak dalam meter
+        }
+
+        function periksaLokasiGPS() {
+            const badge = document.getElementById('locBadge');
+            const jarakTxt = document.getElementById('locJarakTxt');
+            const btnBuka = document.getElementById('btnBukaScanner');
+
+            badge.className = "loc-status-pill checking";
+            badge.innerHTML = `<i data-lucide="loader-2" class="spin-icon" style="width: 14px; height: 14px;"></i> Mendeteksi Lokasi...`;
+            lucide.createIcons();
+            jarakTxt.innerText = "...";
+            btnBuka.disabled = true;
+
+            if (!navigator.geolocation) {
+                badge.className = "loc-status-pill outside";
+                badge.innerHTML = `⚠️ GPS Tidak Didukung`;
+                jarakTxt.innerText = "N/A";
+                btnBuka.disabled = false; // fallback allow
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const userLat = pos.coords.latitude;
+                    const userLng = pos.coords.longitude;
+                    const jarak = hitungJarakHaversine(userLat, userLng, TARGET_LAT, TARGET_LNG);
+
+                    jarakTxt.innerText = `${jarak} m`;
+
+                    if (jarak <= MAX_RADIUS_METER) {
+                        userLocationValid = true;
+                        badge.className = "loc-status-pill inside";
+                        badge.innerHTML = `✅ Di Dalam Radius (${jarak}m)`;
+                        btnBuka.disabled = false;
+                        btnBuka.innerHTML = `<i data-lucide="scan" style="width: 18px; height: 18px;"></i> Buka Pemindai Kamera`;
+                    } else {
+                        userLocationValid = false;
+                        badge.className = "loc-status-pill outside";
+                        badge.innerHTML = `❌ Di Luar Radius Sekolah (${jarak}m)`;
+                        btnBuka.disabled = true;
+                        btnBuka.innerHTML = `⚠️ Berada di luar radius 500m`;
+                    }
+                    lucide.createIcons();
+                },
+                (err) => {
+                    badge.className = "loc-status-pill outside";
+                    badge.innerHTML = `⚠️ Izin Lokasi Diperlukan`;
+                    jarakTxt.innerText = "Izin Ditolak";
+                    btnBuka.disabled = false; // Fallback jika user mengizinkan bypass darurat
+                    btnBuka.innerHTML = `<i data-lucide="scan" style="width: 18px; height: 18px;"></i> Lanjut Pemindai (Darurat)`;
+                    lucide.createIcons();
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        // ==================== SCANNER & CAMERA CONTROL ====================
+        function keScreenScanner() {
+            pindahScreen('screenScanner');
+            mulaiScanner();
+        }
+
+        function pindahScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            lucide.createIcons();
+        }
+
+        function mulaiScanner() {
+            if (html5QrCode) {
+                html5QrCode.stop().catch(() => {}).then(() => inisialisasiKameraBaru());
+            } else {
+                inisialisasiKameraBaru();
+            }
+        }
+
+        function inisialisasiKameraBaru() {
             html5QrCode = new Html5Qrcode("reader");
-            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+            const config = {
+                fps: 15,
+                qrbox: { width: 220, height: 220 },
+                aspectRatio: 1.0
+            };
 
-            html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess)
-            .catch((err) => {
-                const status = document.getElementById('statusPesan');
-                status.innerHTML = '⚠️ Gagal mengakses kamera.';
-                status.style.backgroundColor = '#e74c3c'; 
-                status.style.opacity = '1';
+            html5QrCode.start(
+                { facingMode: currentFacingMode },
+                config,
+                onScanSuccess
+            ).catch((err) => {
+                console.warn("Gagal membuka kamera:", err);
             });
         }
 
+        function gantiKamera() {
+            currentFacingMode = (currentFacingMode === "environment") ? "user" : "environment";
+            mulaiScanner();
+        }
+
+        function toggleFlash() {
+            if (!html5QrCode) return;
+            try {
+                // Mengakses track kamera html5-qrcode
+                const videoElement = document.querySelector("#reader video");
+                if (videoElement && videoElement.srcObject) {
+                    const track = videoElement.srcObject.getVideoTracks()[0];
+                    const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+                    
+                    if (capabilities.torch) {
+                        isFlashOn = !isFlashOn;
+                        track.applyConstraints({
+                            advanced: [{ torch: isFlashOn }]
+                        });
+                        const btn = document.getElementById('btnFlash');
+                        if (isFlashOn) {
+                            btn.classList.add('active-flash');
+                        } else {
+                            btn.classList.remove('active-flash');
+                        }
+                    } else {
+                        alert("Fitur lampu senter/flash tidak didukung oleh browser/kamera perangkat ini.");
+                    }
+                }
+            } catch (err) {
+                console.warn("Flash toggle error:", err);
+            }
+        }
+
+        // ==================== LOGIKA SCAN & NOTIFIKASI ====================
         function onScanSuccess(decodedText) {
             if (isMesinJeda) return;
 
             const currentTime = Date.now();
-            const status = document.getElementById('statusPesan');
-            const kotakKamera = document.getElementById('reader');
-
             isMesinJeda = true;
-            kotakKamera.classList.add('kamera-jeda');
 
+            const now = new Date();
+            const jam = now.getHours();
+            const menit = now.getMinutes();
+            const waktuStr = now.toLocaleTimeString('id-ID', { hour12: false }) + " WITA";
+
+            // Cek Double Scan
             if (scanHistory[decodedText] && (currentTime - scanHistory[decodedText] < COOLDOWN_TIME)) {
-                // EKSEKUSI GAGAL (DOBEL)
                 jalankanGetar('gagal');
-                ucapkanPesan('Maaf Ustadz Ustadzah!, Anda sudah presensi. Ini sudah scannya sudah double loh.');
-                
-                status.innerHTML = '⚠️ Anda sudah presensi. Tunggu 10 menit.';
-                status.style.backgroundColor = '#e67e22'; 
-                status.style.opacity = '1';
+                playSoundFeedback('warning');
+                ucapkanPesan('Maaf Ustadz Ustadzah, Anda sudah presensi sebelumnya.');
+
+                tampilkanModalHasil({
+                    type: 'warning',
+                    title: 'Presensi Terduplikasi',
+                    subtitle: 'Anda sudah melakukan scan sebelumnya. Harap tunggu 10 menit.',
+                    qr: decodedText,
+                    kategori: 'Double Scan (Cooldown)',
+                    waktu: waktuStr
+                });
             } else {
-                // EKSEKUSI SUKSES
-                jalankanGetar('sukses');
-                
-                // --- AWAL LOGIKA ZONA WAKTU (DATANG vs PULANG) ---
-                let waktuSekarang = new Date();
-                let jam = waktuSekarang.getHours();
-                let menit = waktuSekarang.getMinutes();
-
-                // ZONA PAGI (DATANG): Jam 00:00 sampai 10:30
-                if (jam < 12) {
-                    let isTerlambat = false;
-                    // Lewat dari atau sama dengan 07:20
-                    if (jam > 7 || (jam === 7 && menit >= 20)) {
-                        isTerlambat = true;
-                    }
-
-                    if (isTerlambat) {
-                        ucapkanPesan('Maaf anda terlambat, tetap semangat yah');
-                        status.innerHTML = '✅ Datang (Terlambat)';
-                        status.style.backgroundColor = '#f39c12'; // Oranye
-                    } else {
-                        ucapkanPesan('Alhamdulillah! Selamat, presensi datang berhasil!');
-                        status.innerHTML = '✅ Datang Berhasil!';
-                        status.style.backgroundColor = '#27ae60'; // Hijau
-                    }
-                } 
-                // ZONA SIANG/SORE (PULANG): Jam 12:00 ke atas
-                else {
-                    ucapkanPesan("Terima kasih, hati-hati ki' di jalan.");
-                    status.innerHTML = '✅ Presensi Pulang Berhasil!';
-                    status.style.backgroundColor = '#2980b9'; // Biru (Membedakan warna pulang dengan datang)
-                }
-                // --- AKHIR LOGIKA ZONA WAKTU ---
-                
+                // Scan Berhasil
                 scanHistory[decodedText] = currentTime;
                 document.getElementById('qrInput').value = decodedText;
                 document.getElementById('presensiForm').submit();
-                status.style.opacity = '1';
-            }
 
-            setTimeout(() => {
-                status.style.opacity = '0'; 
-                kotakKamera.classList.remove('kamera-jeda'); 
-                isMesinJeda = false; 
-            }, 4000); 
+                let modalData = {
+                    type: 'success',
+                    qr: decodedText,
+                    waktu: waktuStr
+                };
+
+                if (jam < 12) {
+                    // Zona Pagi / Datang
+                    const isTerlambat = (jam > 7 || (jam === 7 && menit >= 20));
+                    if (isTerlambat) {
+                        jalankanGetar('gagal');
+                        playSoundFeedback('warning');
+                        ucapkanPesan('Maaf anda terlambat, tetap semangat yah');
+
+                        modalData.type = 'warning';
+                        modalData.title = 'Datang (Terlambat)';
+                        modalData.subtitle = 'Presensi kehadiran tercatat lewat dari pukul 07:20.';
+                        modalData.kategori = 'Datang Terlambat';
+                    } else {
+                        jalankanGetar('sukses');
+                        playSoundFeedback('success');
+                        ucapkanPesan('Alhamdulillah! Selamat, presensi datang berhasil!');
+
+                        modalData.type = 'success';
+                        modalData.title = 'Datang Tepat Waktu';
+                        modalData.subtitle = 'Alhamdulillah, kehadiran pagi berhasil tercatat.';
+                        modalData.kategori = 'Datang Tepat Waktu';
+                    }
+                } else {
+                    // Zona Siang / Pulang
+                    jalankanGetar('sukses');
+                    playSoundFeedback('success');
+                    ucapkanPesan("Terima kasih, hati-hati ki' di jalan.");
+
+                    modalData.type = 'info';
+                    modalData.title = 'Presensi Pulang Berhasil';
+                    modalData.subtitle = 'Terima kasih atas dedikasinya hari ini. Hati-hati di jalan.';
+                    modalData.kategori = 'Kepulangan';
+                }
+
+                tampilkanModalHasil(modalData);
+            }
+        }
+
+        // ==================== MODAL HASIL SCAN ====================
+        function tampilkanModalHasil(data) {
+            const modal = document.getElementById('modalResult');
+            const iconBadge = document.getElementById('resIconBadge');
+            const titleEl = document.getElementById('resTitle');
+            const subEl = document.getElementById('resSubtitle');
+            const qrEl = document.getElementById('resQrVal');
+            const katEl = document.getElementById('resKategori');
+            const waktuEl = document.getElementById('resWaktu');
+
+            iconBadge.className = `result-icon-badge ${data.type}`;
+            titleEl.innerText = data.title;
+            subEl.innerText = data.subtitle;
+            qrEl.innerText = data.qr;
+            katEl.innerText = data.kategori;
+            waktuEl.innerText = data.waktu;
+
+            // Update Icon
+            const iconContainer = document.getElementById('resIcon');
+            if (data.type === 'success') {
+                iconBadge.innerHTML = `<i data-lucide="check" style="width: 34px; height: 34px;"></i>`;
+            } else if (data.type === 'warning') {
+                iconBadge.innerHTML = `<i data-lucide="alert-triangle" style="width: 34px; height: 34px;"></i>`;
+            } else if (data.type === 'info') {
+                iconBadge.innerHTML = `<i data-lucide="home" style="width: 34px; height: 34px;"></i>`;
+            } else {
+                iconBadge.innerHTML = `<i data-lucide="x" style="width: 34px; height: 34px;"></i>`;
+            }
+            lucide.createIcons();
+
+            modal.classList.add('show');
+
+            // Auto tutup setelah 4.5 detik
+            if (autoDismissTimer) clearTimeout(autoDismissTimer);
+            autoDismissTimer = setTimeout(() => {
+                tutupModalHasil();
+            }, 4500);
+        }
+
+        function tutupModalHasil() {
+            const modal = document.getElementById('modalResult');
+            modal.classList.remove('show');
+            isMesinJeda = false;
         }
     </script>
-
 </body>
 </html>
