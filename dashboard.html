@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Rekap Turso — Presensi SDIT Ar-Rahmah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --primary-light: #d1fae5;
+            --blue: #2563eb;
+            --blue-light: #dbeafe;
+            --amber: #d97706;
+            --amber-light: #fef3c7;
+            --red: #dc2626;
+            --red-light: #fee2e2;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px 16px 40px;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        /* PIN Gate */
+        .pin-gate {
+            max-width: 380px;
+            margin: 60px auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08);
+        }
+
+        .pin-gate h1 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .pin-gate p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .pin-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 6px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .pin-error {
+            color: var(--red);
+            font-size: 13px;
+            font-weight: 600;
+            min-height: 20px;
+            margin-top: 8px;
+        }
+
+        /* Header */
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+        }
+
+        .topbar-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #064e3b;
+        }
+
+        .topbar-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .btn:hover { background: #f8fafc; }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .stat-val {
+            font-size: 26px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        /* Filters */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 13px;
+            background: #fff;
+            color: var(--text);
+        }
+
+        .filter-search {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Responsive Table */
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow: auto;
+            max-inline-size: 100%;
+            max-block-size: min(620px, 75vh);
+            container-type: inline-size;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13.5px;
+        }
+
+        caption {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+        }
+
+        thead {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 2;
+            background: #f8fafc;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        thead th {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        tbody th {
+            position: sticky;
+            inset-inline-start: 0;
+            background: var(--surface);
+            font-weight: 700;
+            z-index: 1;
+        }
+
+        tbody tr:hover td,
+        tbody tr:hover th {
+            background: #f8fafc;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .pill-green { background: var(--primary-light); color: var(--primary-dark); }
+        .pill-amber { background: var(--amber-light); color: var(--amber); }
+        .pill-blue { background: var(--blue-light); color: var(--blue); }
+        .pill-gray { background: #f1f5f9; color: #475569; }
+
+        .map-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--blue);
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .map-link:hover { text-decoration: underline; }
+
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @container (width < 680px) {
+            table, thead, tbody, tr, th, td {
+                display: block;
+            }
+            thead {
+                display: none;
+            }
+            tr {
+                margin: 10px;
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                overflow: hidden;
+            }
+            tbody th {
+                position: sticky;
+                inset-block-start: 0;
+                z-index: 2;
+                background: #f8fafc;
+                border-bottom: 1px solid var(--border);
+            }
+            td {
+                white-space: normal;
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 9px 14px;
+            }
+            td::before {
+                font-weight: 700;
+                color: var(--muted);
+                font-size: 12px;
+            }
+            td:nth-child(2)::before { content: "Kode QR"; }
+            td:nth-child(3)::before { content: "Kategori"; }
+            td:nth-child(4)::before { content: "Lokasi"; }
+            td:nth-child(5)::before { content: "Tugas Luar / GPS"; }
+            td:nth-child(6)::before { content: "Waktu (WITA)"; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- PIN Gate -->
+        <div id="pinGate" class="pin-gate">
+            <div style="margin-bottom: 10px; color: var(--primary);">
+                <i data-lucide="shield-check" style="width: 36px; height: 36px;"></i>
+            </div>
+            <h1>Dashboard Rekap Turso</h1>
+            <p>Masukkan PIN Petugas untuk melihat data presensi &amp; koordinat Tugas Luar.</p>
+            <form id="pinForm">
+                <input type="password" id="pinInput" class="pin-input" maxlength="8" inputmode="numeric" placeholder="••••" required>
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;">
+                    Masuk Dashboard
+                </button>
+            </form>
+            <div id="pinError" class="pin-error"></div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="dashboardApp" style="display: none;">
+            <header class="topbar">
+                <div>
+                    <h1 class="topbar-title">Rekap Presensi Turso — SDIT Ar-Rahmah</h1>
+                    <p class="topbar-sub">Data tersimpan real-time dari pemindai presensi &amp; koordinat Tugas Luar</p>
+                </div>
+                <div class="topbar-actions">
+                    <a href="/" class="btn">
+                        <i data-lucide="qr-code" style="width: 15px; height: 15px;"></i> Scanner
+                    </a>
+                    <button id="btnExport" class="btn">
+                        <i data-lucide="download" style="width: 15px; height: 15px;"></i> Export CSV
+                    </button>
+                    <button id="btnRefresh" class="btn btn-primary">
+                        <i data-lucide="refresh-cw" style="width: 15px; height: 15px;"></i> Muat Ulang
+                    </button>
+                    <button id="btnLogout" class="btn" title="Keluar">
+                        <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
+                    </button>
+                </div>
+            </header>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Tercatat</div>
+                    <div class="stat-val" id="statTotal">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Tepat Waktu</div>
+                    <div class="stat-val" style="color: var(--primary);" id="statTepat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Terlambat</div>
+                    <div class="stat-val" style="color: var(--amber);" id="statTerlambat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Tugas Luar</div>
+                    <div class="stat-val" style="color: var(--blue);" id="statTugasLuar">0</div>
+                </div>
+            </section>
+
+            <section class="filter-bar">
+                <input type="date" id="filterTanggal" aria-label="Filter tanggal">
+                <button id="btnSemuaTanggal" class="btn">Semua Tanggal</button>
+                <select id="filterTipe" aria-label="Filter tipe presensi">
+                    <option value="all">Semua Lokasi</option>
+                    <option value="0">Di Dalam Radius</option>
+                    <option value="1">Tugas Luar Saja</option>
+                </select>
+                <input type="search" id="filterSearch" class="filter-search" placeholder="Cari nama pegawai atau kode QR...">
+            </section>
+
+            <section class="table-card">
+                <div tabindex="0" role="region" aria-labelledby="rekap-caption" class="table-wrapper">
+                    <table>
+                        <caption id="rekap-caption">Daftar Presensi dari Database Turso</caption>
+                        <thead>
+                            <tr>
+                                <th>Nama Pegawai</th>
+                                <th>Kode QR</th>
+                                <th>Kategori</th>
+                                <th>Lokasi</th>
+                                <th>Tugas Luar / GPS</th>
+                                <th>Waktu (WITA)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    Belum ada data presensi untuk filter ini.
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const SESSION_KEY = "tursoDashboardPin";
+        let allRows = [];
+
+        function todayWita() {
+            const now = new Date(Date.now() + 8 * 3600 * 1000);
+            return now.toISOString().slice(0, 10);
+        }
+
+        function init() {
+            lucide.createIcons();
+            document.getElementById("filterTanggal").value = todayWita();
+
+            const savedPin = sessionStorage.getItem(SESSION_KEY);
+            if (savedPin) {
+                loadData(savedPin);
+            }
+        }
+
+        document.getElementById("pinForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const pin = document.getElementById("pinInput").value.trim();
+            if (!pin) return;
+            loadData(pin);
+        });
+
+        document.getElementById("btnRefresh").addEventListener("click", () => {
+            const pin = sessionStorage.getItem(SESSION_KEY);
+            if (pin) loadData(pin);
+        });
+
+        document.getElementById("btnSemuaTanggal").addEventListener("click", () => {
+            document.getElementById("filterTanggal").value = "";
+            const pin = sessionStorage.getItem(SESSION_KEY);
+            if (pin) loadData(pin);
+        });
+
+        document.getElementById("filterTanggal").addEventListener("change", () => {
+            const pin = sessionStorage.getItem(SESSION_KEY);
+            if (pin) loadData(pin);
+        });
+
+        document.getElementById("filterTipe").addEventListener("change", () => {
+            const pin = sessionStorage.getItem(SESSION_KEY);
+            if (pin) loadData(pin);
+        });
+
+        document.getElementById("filterSearch").addEventListener("input", renderTable);
+
+        document.getElementById("btnLogout").addEventListener("click", () => {
+            sessionStorage.removeItem(SESSION_KEY);
+            location.reload();
+        });
+
+        document.getElementById("btnExport").addEventListener("click", exportCsv);
+
+        async function loadData(pin) {
+            const errEl = document.getElementById("pinError");
+            errEl.textContent = "";
+
+            const tanggal = document.getElementById("filterTanggal").value;
+            const tugasLuar = document.getElementById("filterTipe").value;
+
+            const params = new URLSearchParams();
+            if (tanggal) params.set("tanggal", tanggal);
+            if (tugasLuar !== "all") params.set("tugas_luar", tugasLuar);
+
+            try {
+                const res = await fetch(`/api/rekap?${params.toString()}`, {
+                    headers: { "x-admin-pin": pin }
+                });
+                const data = await res.json();
+
+                if (res.status === 401) {
+                    sessionStorage.removeItem(SESSION_KEY);
+                    errEl.textContent = "PIN salah. Silakan coba lagi.";
+                    return;
+                }
+
+                if (!res.ok || !data.ok) {
+                    errEl.textContent = data.error || "Gagal memuat data Turso.";
+                    return;
+                }
+
+                sessionStorage.setItem(SESSION_KEY, pin);
+                document.getElementById("pinGate").style.display = "none";
+                document.getElementById("dashboardApp").style.display = "block";
+
+                allRows = data.rows || [];
+                renderTable();
+            } catch (err) {
+                errEl.textContent = "Tidak dapat terhubung ke server.";
+            }
+        }
+
+        function renderTable() {
+            const query = document.getElementById("filterSearch").value.trim().toLowerCase();
+            const filtered = allRows.filter((r) => {
+                if (!query) return true;
+                return (
+                    (r.nama_pegawai || "").toLowerCase().includes(query) ||
+                    (r.kode_qr || "").toLowerCase().includes(query) ||
+                    (r.lokasi || "").toLowerCase().includes(query)
+                );
+            });
+
+            // Update stats
+            document.getElementById("statTotal").textContent = filtered.length;
+            document.getElementById("statTepat").textContent = filtered.filter((r) => (r.kategori || "").includes("Tepat Waktu")).length;
+            document.getElementById("statTerlambat").textContent = filtered.filter((r) => (r.kategori || "").includes("Terlambat")).length;
+            document.getElementById("statTugasLuar").textContent = filtered.filter((r) => r.tugas_luar === 1).length;
+
+            const tbody = document.getElementById("tableBody");
+            const emptyState = document.getElementById("emptyState");
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                emptyState.style.display = "block";
+                return;
+            }
+            emptyState.style.display = "none";
+
+            for (const row of filtered) {
+                const tr = document.createElement("tr");
+
+                const thName = document.createElement("th");
+                thName.textContent = row.nama_pegawai || "-";
+                tr.appendChild(thName);
+
+                const tdQr = document.createElement("td");
+                tdQr.textContent = row.kode_qr || "-";
+                tr.appendChild(tdQr);
+
+                const tdKat = document.createElement("td");
+                const katBadge = document.createElement("span");
+                katBadge.className = "pill " + (
+                    (row.kategori || "").includes("Terlambat") ? "pill-amber" :
+                    (row.kategori || "").includes("Kepulangan") ? "pill-blue" :
+                    "pill-green"
+                );
+                katBadge.textContent = row.kategori || "-";
+                tdKat.appendChild(katBadge);
+                tr.appendChild(tdKat);
+
+                const tdLok = document.createElement("td");
+                tdLok.textContent = row.lokasi || "-";
+                tr.appendChild(tdLok);
+
+                const tdGps = document.createElement("td");
+                if (row.tugas_luar === 1) {
+                    if (typeof row.latitude === "number" && typeof row.longitude === "number") {
+                        const link = document.createElement("a");
+                        link.className = "map-link";
+                        link.href = `https://www.google.com/maps?q=${row.latitude},${row.longitude}`;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.textContent = `Buka Maps (${row.latitude.toFixed(5)}, ${row.longitude.toFixed(5)})`;
+                        tdGps.appendChild(link);
+                    } else {
+                        const badge = document.createElement("span");
+                        badge.className = "pill pill-blue";
+                        badge.textContent = "Tugas Luar (GPS kosong)";
+                        tdGps.appendChild(badge);
+                    }
+                } else {
+                    const badge = document.createElement("span");
+                    badge.className = "pill pill-gray";
+                    badge.textContent = "Dalam Radius";
+                    tdGps.appendChild(badge);
+                }
+                tr.appendChild(tdGps);
+
+                const tdWaktu = document.createElement("td");
+                tdWaktu.textContent = row.waktu_wita || row.waktu_client || "-";
+                tr.appendChild(tdWaktu);
+
+                tbody.appendChild(tr);
+            }
+        }
+
+        function exportCsv() {
+            if (allRows.length === 0) return;
+            const headers = ["ID", "Kode QR", "Nama Pegawai", "Kategori", "Lokasi", "Jarak (m)", "Tugas Luar", "Latitude", "Longitude", "Waktu WITA"];
+            const lines = [headers.join(",")];
+
+            for (const r of allRows) {
+                const vals = [
+                    r.id,
+                    r.kode_qr,
+                    r.nama_pegawai,
+                    r.kategori,
+                    r.lokasi,
+                    r.jarak_meter ?? "",
+                    r.tugas_luar === 1 ? "Ya" : "Tidak",
+                    r.latitude ?? "",
+                    r.longitude ?? "",
+                    r.waktu_wita || r.waktu_client || ""
+                ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`);
+                lines.push(vals.join(","));
+            }
+
+            const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `rekap-presensi-turso-${document.getElementById("filterTanggal").value || "semua"}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        init();
+    </script>
+</body>
+</html>
