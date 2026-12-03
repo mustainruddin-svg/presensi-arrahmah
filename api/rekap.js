@@ -16,8 +16,8 @@ module.exports = async function handler(req, res) {
         return res.status(401).json({ error: "PIN tidak valid." });
     }
 
-    const dbUrl = process.env.TURSO_DATABASE_URL;
-    const authToken = process.env.TURSO_AUTH_TOKEN;
+    const dbUrl = (process.env.TURSO_DATABASE_URL || "").trim().replace(/^["']|["']$/g, "");
+    const authToken = (process.env.TURSO_AUTH_TOKEN || "").trim().replace(/^["']|["']$/g, "");
 
     if (!dbUrl || !authToken) {
         return res.status(500).json({ error: "Konfigurasi Turso belum diatur di Vercel Environment Variables." });
@@ -75,13 +75,23 @@ module.exports = async function handler(req, res) {
             })
         });
 
-        const payload = await tursoRes.json();
+        const rawText = await tursoRes.text();
+        let payload;
+        try {
+            payload = JSON.parse(rawText);
+        } catch {
+            return res.status(502).json({
+                error: `Turso HTTP ${tursoRes.status}`,
+                detail: rawText.slice(0, 300)
+            });
+        }
+
         const firstResult = payload?.results?.[0];
 
         if (!tursoRes.ok || firstResult?.type === "error") {
             return res.status(502).json({
                 error: "Gagal mengambil data dari Turso",
-                detail: firstResult?.error || payload
+                detail: firstResult?.error?.message || firstResult?.error || payload
             });
         }
 

@@ -516,7 +516,8 @@
                 }
 
                 if (!res.ok || !data.ok) {
-                    errEl.textContent = data.error || "Gagal memuat data Turso.";
+                    const detail = data.detail || data.message || "";
+                    errEl.textContent = detail ? `${data.error}: ${typeof detail === "string" ? detail : JSON.stringify(detail)}` : (data.error || "Gagal memuat data Turso.");
                     return;
                 }
 
