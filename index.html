@@ -763,7 +763,7 @@
                     <i data-lucide="map-pin" style="width: 28px; height: 28px;"></i>
                 </div>
                 <h2 class="pin-title">Verifikasi Radius Sekolah</h2>
-                <p class="pin-desc">Deteksi lokasi untuk memastikan presensi berada di lingkungan sekolah SDIT Ar-Rahmah.</p>
+                <p class="pin-desc">Deteksi lokasi untuk memastikan presensi berada di lingkungan sekolah atau yayasan.</p>
             </div>
 
             <div class="loc-card">
@@ -785,7 +785,7 @@
                 </div>
 
                 <p class="loc-target-info" id="locInfoTxt">
-                    Titik Acuan: SDIT Ar-Rahmah (Tamalanrea)
+                    Titik Acuan: SDIT Ar-Rahmah & Yayasan Ar-Rahmah Sulawesi
                 </p>
             </div>
 
@@ -1006,7 +1006,6 @@
         // Fungsi mengekstrak nama panggilan untuk ucapan suara robot (tanpa gelar panjang)
         function ambilNamaUntukSuara(kode, namaLengkap) {
             if (!namaLengkap) return "Ustadz Ustadzah";
-            // Ambil bagian nama sebelum koma (menghilangkan gelar seperti S.Pd., M.Si.)
             let namaBersih = namaLengkap.split(',')[0].trim();
             return namaBersih;
         }
@@ -1015,22 +1014,39 @@
         const PIN_RAHASIA = "7788"; 
         const DURASI_AKTIF = 12 * 60 * 60 * 1000; // 12 Jam
         const COOLDOWN_TIME = 10 * 60 * 1000; // Anti Double-Scan 10 Menit
+        const TURSO_API_ENDPOINT = "/api/presensi";
 
-        // KOORDINAT TARGET: SDIT Ar-Rahmah Makassar
-        const TARGET_LAT = -5.1448;
-        const TARGET_LNG = 119.4942;
-        const MAX_RADIUS_METER = 500; // Radius 500 Meter
+        // DAFTAR LOKASI TARGET (SDIT Ar-Rahmah & Yayasan Ar-Rahmah Sulawesi)
+        const LOKASI_SEKOLAH = [
+            {
+                id: "sdit-tamalanrea",
+                nama: "SDIT Ar-Rahmah (Tamalanrea)",
+                lat: -5.1448,
+                lng: 119.4942,
+                radius: 500
+            },
+            {
+                id: "yayasan-sulawesi",
+                nama: "Yayasan Ar-Rahmah Sulawesi",
+                lat: -5.10919120636255,
+                lng: 119.51788612649233,
+                radius: 500
+            }
+        ];
 
         // ==================== STATE APLIKASI ====================
         let inputPinString = "";
         let scanHistory = {};
         let isMesinJeda = false;
         let html5QrCode = null;
-        let currentFacingMode = "environment"; // default kamera belakang
+        let currentFacingMode = "environment";
         let isFlashOn = false;
         let userLocationValid = false;
         let isModeTugasLuar = false;
+        let lokasiTerdeteksi = null;
         let lastDistanceRecorded = null;
+        let lastLat = null; // Disimpan diam-diam untuk Tugas Luar (tidak ditampilkan di UI)
+        let lastLng = null; // Disimpan diam-diam untuk Tugas Luar (tidak ditampilkan di UI)
         let audioCtx = null;
         let autoDismissTimer = null;
 
@@ -1067,7 +1083,6 @@
                 const now = ctx.currentTime;
 
                 if (type === 'success') {
-                    // Double Pleasant Chime (G5 -> C6)
                     const osc1 = ctx.createOscillator();
                     const gain1 = ctx.createGain();
                     osc1.type = 'sine';
@@ -1090,7 +1105,6 @@
                     osc2.start(now + 0.12);
                     osc2.stop(now + 0.4);
                 } else if (type === 'warning') {
-                    // Warning tone (E5 -> D5)
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
                     osc.type = 'triangle';
@@ -1103,7 +1117,6 @@
                     osc.start(now);
                     osc.stop(now + 0.35);
                 } else if (type === 'error') {
-                    // Low buzz
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
                     osc.type = 'sawtooth';
@@ -1198,6 +1211,7 @@
         function kunciUlang() {
             localStorage.removeItem('aksesKameraSDIT');
             isModeTugasLuar = false;
+            lokasiTerdeteksi = null;
             if (html5QrCode) {
                 html5QrCode.stop().then(() => {
                     html5QrCode.clear();
@@ -1213,9 +1227,10 @@
             }
         }
 
-        // ==================== GEOFENCING / RADIUS 500 METER ====================
+        // ==================== GEOFENCING MULTI-LOKASI ====================
         function keScreenLokasi() {
             isModeTugasLuar = false;
+            lokasiTerdeteksi = null;
             pindahScreen('screenLokasi');
             periksaLokasiGPS();
         }
@@ -1232,12 +1247,13 @@
                       Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
             const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
-            return Math.round(R * c); // Jarak dalam meter
+            return Math.round(R * c);
         }
 
         function periksaLokasiGPS() {
             const badge = document.getElementById('locBadge');
             const jarakTxt = document.getElementById('locJarakTxt');
+            const infoTxt = document.getElementById('locInfoTxt');
             const btnBuka = document.getElementById('btnBukaScanner');
             const tugasLuarCard = document.getElementById('tugasLuarCard');
 
@@ -1262,26 +1278,40 @@
                 (pos) => {
                     const userLat = pos.coords.latitude;
                     const userLng = pos.coords.longitude;
-                    const jarak = hitungJarakHaversine(userLat, userLng, TARGET_LAT, TARGET_LNG);
-                    lastDistanceRecorded = jarak;
+                    lastLat = userLat;
+                    lastLng = userLng;
 
-                    jarakTxt.innerText = `${jarak} m`;
+                    let terdekat = LOKASI_SEKOLAH[0];
+                    let jarakTerdekat = Infinity;
 
-                    if (jarak <= MAX_RADIUS_METER) {
+                    for (const lok of LOKASI_SEKOLAH) {
+                        const d = hitungJarakHaversine(userLat, userLng, lok.lat, lok.lng);
+                        if (d < jarakTerdekat) {
+                            jarakTerdekat = d;
+                            terdekat = lok;
+                        }
+                    }
+
+                    lastDistanceRecorded = jarakTerdekat;
+                    jarakTxt.innerText = `${jarakTerdekat} m`;
+                    infoTxt.innerText = `Titik Acuan Terdekat: ${terdekat.nama}`;
+
+                    if (jarakTerdekat <= terdekat.radius) {
                         userLocationValid = true;
                         isModeTugasLuar = false;
+                        lokasiTerdeteksi = terdekat;
                         tugasLuarCard.classList.remove('show');
                         badge.className = "loc-status-pill inside";
-                        badge.innerHTML = `✅ Di Dalam Radius (${jarak}m)`;
+                        badge.innerHTML = `✅ Di Dalam Radius (${jarakTerdekat}m)`;
                         btnBuka.disabled = false;
                         btnBuka.innerHTML = `<i data-lucide="scan" style="width: 18px; height: 18px;"></i> Buka Pemindai Kamera`;
                     } else {
                         userLocationValid = false;
+                        lokasiTerdeteksi = null;
                         badge.className = "loc-status-pill outside";
-                        badge.innerHTML = `❌ Di Luar Radius Sekolah (${jarak}m)`;
+                        badge.innerHTML = `❌ Di Luar Radius (${jarakTerdekat}m)`;
                         btnBuka.disabled = true;
-                        btnBuka.innerHTML = `⚠️ Di Luar Radius (500m)`;
-                        // Tampilkan Konfirmasi Tugas Luar
+                        btnBuka.innerHTML = `⚠️ Di Luar Radius (${terdekat.radius}m)`;
                         tugasLuarCard.classList.add('show');
                     }
                     lucide.createIcons();
@@ -1301,7 +1331,30 @@
 
         function aktifkanModeTugasLuar() {
             isModeTugasLuar = true;
+            // Ambil ulang koordinat secara diam-diam jika sebelumnya belum sempat terekam
+            if ((lastLat === null || lastLng === null) && navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        lastLat = pos.coords.latitude;
+                        lastLng = pos.coords.longitude;
+                    },
+                    () => {},
+                    { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+                );
+            }
             keScreenScanner();
+        }
+
+        // ==================== KIRIM KE TURSO (SILENT BACKGROUND) ====================
+        function kirimKeTurso(payload) {
+            fetch(TURSO_API_ENDPOINT, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+                keepalive: true
+            }).catch((err) => {
+                console.warn("Gagal sinkron ke Turso:", err);
+            });
         }
 
         // ==================== SCANNER & CAMERA CONTROL ====================
@@ -1395,11 +1448,12 @@
             const menit = now.getMinutes();
             const waktuStr = now.toLocaleTimeString('id-ID', { hour12: false }) + " WITA";
 
-            // Dapatkan Data Guru / Pegawai
             const namaLengkap = DATABASE_PEGAWAI[kodeBersih] || "Tamu / Pegawai";
             const namaPanggilan = ambilNamaUntukSuara(kodeBersih, DATABASE_PEGAWAI[kodeBersih]);
+            const namaLokasi = isModeTugasLuar
+                ? `Tugas Luar (${lastDistanceRecorded || '>500'}m)`
+                : (lokasiTerdeteksi ? lokasiTerdeteksi.nama : 'Lingkungan Sekolah');
 
-            // Cek Double Scan (Anti Dobel 10 Menit)
             if (scanHistory[kodeBersih] && (currentTime - scanHistory[kodeBersih] < COOLDOWN_TIME)) {
                 jalankanGetar('gagal');
                 playSoundFeedback('warning');
@@ -1411,11 +1465,10 @@
                     title: 'Presensi Terduplikasi',
                     qr: kodeBersih,
                     kategori: 'Double Scan (Cooldown)',
-                    lokasi: isModeTugasLuar ? 'Tugas Luar' : 'Lingkungan Sekolah',
+                    lokasi: isModeTugasLuar ? 'Tugas Luar' : (lokasiTerdeteksi ? lokasiTerdeteksi.nama : 'Lingkungan Sekolah'),
                     waktu: waktuStr
                 });
             } else {
-                // Scan Berhasil & Submit ke Form
                 scanHistory[kodeBersih] = currentTime;
                 document.getElementById('qrInput').value = kodeBersih;
                 document.getElementById('presensiForm').submit();
@@ -1424,12 +1477,11 @@
                     type: 'success',
                     teacherName: namaLengkap,
                     qr: kodeBersih,
-                    lokasi: isModeTugasLuar ? `Tugas Luar (${lastDistanceRecorded || '>500'}m)` : 'Lingkungan Sekolah',
+                    lokasi: namaLokasi,
                     waktu: waktuStr
                 };
 
                 if (jam < 12) {
-                    // Zona Pagi / Datang
                     const isTerlambat = (jam > 7 || (jam === 7 && menit >= 20));
                     if (isTerlambat) {
                         jalankanGetar('gagal');
@@ -1459,7 +1511,6 @@
                         modalData.kategori = isModeTugasLuar ? 'Tugas Luar (Tepat Waktu)' : 'Datang Tepat Waktu';
                     }
                 } else {
-                    // Zona Siang / Pulang
                     jalankanGetar('sukses');
                     playSoundFeedback('success');
                     ucapkanPesan(`Terima kasih ${namaPanggilan}, hati-hati ki' di jalan.`);
@@ -1468,6 +1519,19 @@
                     modalData.title = isModeTugasLuar ? 'Pulang (Tugas Luar) Berhasil' : 'Presensi Pulang Berhasil';
                     modalData.kategori = isModeTugasLuar ? 'Kepulangan (Tugas Luar)' : 'Kepulangan';
                 }
+
+                // Kirim ke Turso via Vercel API (koordinat hanya dikirim diam-diam saat Tugas Luar)
+                kirimKeTurso({
+                    qr: kodeBersih,
+                    teacherName: namaLengkap,
+                    kategori: modalData.kategori,
+                    lokasi: namaLokasi,
+                    jarak: lastDistanceRecorded,
+                    tugasLuar: isModeTugasLuar,
+                    latitude: isModeTugasLuar ? lastLat : null,
+                    longitude: isModeTugasLuar ? lastLng : null,
+                    waktu: waktuStr
+                });
 
                 tampilkanModalHasil(modalData);
             }
@@ -1499,7 +1563,6 @@
             }
             waktuEl.innerText = data.waktu;
 
-            // Update Icon
             if (data.type === 'success') {
                 iconBadge.innerHTML = `<i data-lucide="check" style="width: 34px; height: 34px;"></i>`;
             } else if (data.type === 'warning') {
@@ -1513,7 +1576,6 @@
 
             modal.classList.add('show');
 
-            // Auto tutup setelah 4.5 detik
             if (autoDismissTimer) clearTimeout(autoDismissTimer);
             autoDismissTimer = setTimeout(() => {
                 tutupModalHasil();
