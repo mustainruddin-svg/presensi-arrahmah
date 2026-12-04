@@ -780,7 +780,7 @@
                     <div style="width: 1px; height: 32px; background: var(--border);"></div>
                     <div class="loc-meter-item">
                         <div class="loc-meter-label">Batas Radius</div>
-                        <div class="loc-meter-value" style="color: var(--primary);">500 m</div>
+                        <div class="loc-meter-value" style="color: var(--primary);">100 m</div>
                     </div>
                 </div>
 
@@ -1023,14 +1023,14 @@
                 nama: "SDIT Ar-Rahmah (Tamalanrea)",
                 lat: -5.1448,
                 lng: 119.4942,
-                radius: 500
+                radius: 100
             },
             {
                 id: "yayasan-sulawesi",
                 nama: "Yayasan Ar-Rahmah Sulawesi",
                 lat: -5.10919120636255,
                 lng: 119.51788612649233,
-                radius: 500
+                radius: 100
             }
         ];
 
@@ -1451,7 +1451,7 @@
             const namaLengkap = DATABASE_PEGAWAI[kodeBersih] || "Tamu / Pegawai";
             const namaPanggilan = ambilNamaUntukSuara(kodeBersih, DATABASE_PEGAWAI[kodeBersih]);
             const namaLokasi = isModeTugasLuar
-                ? `Tugas Luar (${lastDistanceRecorded || '>500'}m)`
+                ? `Tugas Luar (${lastDistanceRecorded || '>100'}m)`
                 : (lokasiTerdeteksi ? lokasiTerdeteksi.nama : 'Lingkungan Sekolah');
 
             if (scanHistory[kodeBersih] && (currentTime - scanHistory[kodeBersih] < COOLDOWN_TIME)) {
